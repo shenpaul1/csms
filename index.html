@@ -514,8 +514,12 @@
       background: rgba(15, 35, 42, 0.45);
       z-index: 50;
       display: none;
+      pointer-events: none;
     }
-    .drawer-backdrop.open { display: block; }
+    .drawer-backdrop.open {
+      display: block;
+      pointer-events: auto;
+    }
 
     .mobile-bottom-sheet {
       position: fixed;
@@ -527,14 +531,66 @@
       border-radius: 22px 22px 0 0;
       z-index: 55;
       transform: translateY(100%);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
       display: flex;
       flex-direction: column;
       box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.18);
     }
-    .mobile-bottom-sheet.open { transform: translateY(0); }
+    .mobile-bottom-sheet.open {
+      transform: translateY(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
     @media (min-width: 1024px) {
       .mobile-bottom-sheet, .drawer-backdrop { display: none !important; }
+    }
+    /* 難度篩選按鈕群（高觸控熱區，支援手機與電腦順暢切換） */
+    .diff-pill-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      position: relative;
+      z-index: 5;
+    }
+    @media (min-width: 640px) {
+      .diff-pill-group {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .diff-pill-group {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .diff-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      color: var(--text-body);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+    .diff-btn:hover {
+      border-color: var(--blue-primary);
+      background: var(--blue-tint);
+    }
+    .diff-btn.active {
+      background: linear-gradient(135deg, var(--blue-primary), var(--green-primary));
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(43, 122, 155, 0.25);
     }
     .sheet-handle {
       width: 44px;
@@ -791,22 +847,25 @@
             <div class="card-header">
               <div>
                 <div class="card-title">🎲 模擬個案抽題庫（每次隨機 5 組）</div>
-                <div style="font-size:11px; color:var(--text-muted);" id="round-subtitle">第 1 輪出題｜支援難度篩選與一鍵抽換</div>
+                <div style="font-size:11px; color:var(--text-muted);" id="round-subtitle">目前篩選：全部難度｜已更新 5 組模擬個案</div>
               </div>
-              <button type="button" class="btn btn-gradient" onclick="generateFiveCases(true)">
-                🎲 隨機產生 5 組模擬個案
+              <button type="button" class="btn btn-gradient" onclick="window.generateFiveCases(true)">
+                🎲 隨機產生 5 組
               </button>
             </div>
             <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
-              <!-- 難度篩選 -->
-              <div style="display:flex; align-items:center; gap:8px;">
-                <label for="difficulty-filter" style="font-size:12px; font-weight:700; white-space:nowrap;">難度篩選：</label>
-                <select id="difficulty-filter" onchange="onDifficultyChange(this.value)" style="padding:7px 10px; font-size:14px;">
-                  <option value="all">全部難度（混合出題）</option>
-                  <option value="simple">🌱 簡單（單一核心需求）</option>
-                  <option value="complex">🌿 複雜（跨專業與照顧負荷）</option>
-                  <option value="multiple">🔥 多重問題（高風險危機／家庭衝突／多重共病）</option>
-                </select>
+              <!-- 難度篩選按鈕群（點擊立即切換難度並抽出對應 5 組個案） -->
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <span style="font-size:12px; font-weight:800; color:var(--text-title);">🎯 選擇個案難度：</span>
+                  <span id="active-diff-status" class="pill pill-blue">目前：全部難度</span>
+                </div>
+                <div id="difficulty-btn-group" class="diff-pill-group" role="group" aria-label="個案難度篩選">
+                  <button type="button" class="diff-btn active" data-diff="all" onclick="window.setDifficulty('all')">📚 全部難度</button>
+                  <button type="button" class="diff-btn" data-diff="simple" onclick="window.setDifficulty('simple')">🌱 簡單</button>
+                  <button type="button" class="diff-btn" data-diff="complex" onclick="window.setDifficulty('complex')">🌿 複雜</button>
+                  <button type="button" class="diff-btn" data-diff="multiple" onclick="window.setDifficulty('multiple')">🔥 多重問題</button>
+                </div>
               </div>
 
               <!-- 5 組個案卡片列表（手機橫向滑動，電腦垂直條列） -->
@@ -1669,6 +1728,294 @@
           };
         },
       },
+      {
+        id: 'c7',
+        difficulty: 'simple',
+        diffText: '🌱 簡單',
+        weaknessKey: 'objectivity',
+        cms: 'CMS 第 2 級',
+        variants: [
+          { name: '鄭阿公', age: '80歲男性', eye: '白內障術後視力模糊合併膝關節退化', event: '每週需至鎮上衛生所拿慢箋及去全聯採買生鮮食材，但路口車流大不敢獨自過馬路', fam: '獨生子在台北上班，僅每月返鄉一次' },
+          { name: '蔡奶奶', age: '77歲女性', eye: '高血壓控制穩定惟腰椎骨刺久站痠痛', event: '無法自行至傳統市場採買及前往診所復健，平日只能吃鄰居偶爾送的罐頭或泡麵', fam: '女兒嫁至外縣市，電話聯繫頻率高但無法平日陪同外出' },
+        ],
+        create(v, idx) {
+          return {
+            id: `case-${Date.now()}-${idx}`,
+            code: `CASE-0${idx + 1}`,
+            difficulty: this.difficulty,
+            diffText: this.diffText,
+            weaknessKey: this.weaknessKey,
+            cms: this.cms,
+            title: `${v.name}（${v.age}）獨居外出採買與就醫 IADL 失能需求`,
+            sections: [
+              { label: '1. 基本資料與轉介背景', sentences: [`${v.name}，${v.age}，獨居於鄉鎮透天厝 1 樓。`, '基礎生活自理（進食、穿衣、如廁、沐浴）均可獨立完成，由社區據點志工轉介長照評估。'] },
+              { label: '2. 生理功能與認知行為', sentences: [`個案因${v.eye}，戶外行走超過 100 公尺即需扶牆休息。`, `${v.event}，呈現外出與備餐 IADL 失能。`, '意識與定向感完整，樂於與人互動。'] },
+              { label: '3. 居家環境與經濟福利', sentences: ['室內動線平坦整潔，浴室已由子女加裝基本扶手。', '福利身分為一般戶，家屬同意負擔長照自負額。'] },
+              { label: '4. 家庭支持與照顧負荷', sentences: [`${v.fam}，平日缺乏外出陪同人力。`] },
+            ],
+            expectedCodes: ['BA13-16 陪同外出/就醫'],
+            inquiries: [
+              { id: 'q1', target: '案主', q: '請問長輩平常去買菜或看診時，需要居服員陪著一起去挑菜，還是只要幫忙代購就好？', a: `案主（${v.name}）：「我腳只是走慢一點，如果有人陪著我一起去市場走走、順便幫我提重物，我心情會好很多！」（盲點：優先使用 BA13/BA14 陪同外出與就醫而非純代購！）` },
+              { id: 'q2', target: '主要照顧者', q: '請問子女希望每週安排幾次陪同採買或就醫？', a: '家屬：「如果每週能有兩次（週二買菜、週五去診所領藥復健），我們在台北上班就放心很多。」（盲點：明確服務頻率規劃！）' },
+              { id: 'q3', target: '案主', q: '請問在家自己煮飯開火安全嗎？', a: `案主（${v.name}）：「只要食材幫我買回來、幫我切好大塊的菜，我自己用電鍋蒸魚煮飯都很安全！」（盲點：保留案主殘存自理功能！）` },
+            ],
+            flawedDraft: {
+              cm: {
+                q1: '個案80歲身體看起來不錯，就是走路慢一點不敢過馬路。',
+                q2: '意識清楚情緒還好。',
+                q3: '住透天1樓環境乾淨，一般戶。',
+                q4: '兒子在台北上班，建議核定居家服務幫忙買菜跟看醫生。',
+              },
+              case: {
+                q1: '鄭阿公80歲ADL滿分，因視力模糊與膝退化無法獨自外出採買就醫。',
+                q2: '認知正常，渴望維持生活自主性。',
+                q3: '透天1樓無明顯環境障礙，一般戶。',
+                q4: '安排BA16代購服務，應該沒問題。',
+              },
+            },
+          };
+        },
+      },
+      {
+        id: 'c8',
+        difficulty: 'simple',
+        diffText: '🌱 簡單',
+        weaknessKey: 'resource',
+        cms: 'CMS 第 3 級',
+        variants: [
+          { name: '謝阿嬤', age: '75歲女性', surgery: '右髖關節置換術後兩週出院返家', event: '目前持助行器平地緩慢行走，醫囑三個月內嚴禁髖關節屈曲超過 90 度（不可坐低矮馬桶與矮凳）', fam: '同住老伴 78 歲可協助備餐，但無法協助低姿如廁與跨浴缸沐浴' },
+          { name: '徐伯伯', age: '73歲男性', surgery: '腰椎融合手術後出院返家', event: '需穿戴背架避免彎腰扭轉，無法自行穿脫鞋襪、撿拾地面物品及進入傳統深浴缸洗澡', fam: '女兒同住白天需上班，晚間返家才有人協助家務' },
+        ],
+        create(v, idx) {
+          return {
+            id: `case-${Date.now()}-${idx}`,
+            code: `CASE-0${idx + 1}`,
+            difficulty: this.difficulty,
+            diffText: this.diffText,
+            weaknessKey: this.weaknessKey,
+            cms: this.cms,
+            title: `${v.name}（${v.age}）骨科術後返家安全輔具與復能訓練需求`,
+            sections: [
+              { label: '1. 基本資料與轉介背景', sentences: [`${v.name}，${v.age}，因${v.surgery}。`, '由醫院骨科病房出院準備個管師轉介長照評估。'] },
+              { label: '2. 生理功能與認知行為', sentences: [`${v.event}。`, '若姿勢不當極易造成術後關節脫位或跌倒二次手術；意識清楚，復健動機高。'] },
+              { label: '3. 居家環境與經濟福利', sentences: ['居住於電梯大樓 5 樓，浴室為傳統深浴缸且馬桶高度僅 36 公分（過低）。', '一般戶，家屬願意配合申請輔具與短期復能。'] },
+              { label: '4. 家庭支持與照顧負荷', sentences: [`${v.fam}。`] },
+            ],
+            expectedCodes: ['EF01 居家無障礙', 'CA07 IADLs復能', 'BA07 協助沐浴'],
+            inquiries: [
+              { id: 'q1', target: '案主', q: '請問現在上廁所從馬桶站起來時，膝蓋和髖部會不會痛或覺得高度太低？', a: `案主（${v.name}）：「馬桶太矮我坐下去差點站不起來，又怕角度彎太多關節脫臼！」（盲點：急需 EF01 馬桶增高器與扶手！）` },
+              { id: 'q2', target: '主要照顧者', q: '請問長輩術後復健動作在日常生活中（如上下床、穿褲子）家人知道怎麼安全協助嗎？', a: '家屬：「醫院教的動作回家就忘了，很怕扶錯地方弄傷他，如果有治療師來家裡指導生活動作最好！」（盲點：CA07 居家復能照護指導！）' },
+              { id: 'q3', target: '案主', q: '請問目前洗澡怎麼解決？跨得進浴缸嗎？', a: `案主（${v.name}）：「完全不敢跨浴缸，出院到現在五天都沒洗頭洗澡。」（盲點：短期 BA07 協助沐浴＋EF01 浴缸跨坐板/洗澡椅！）` },
+            ],
+            flawedDraft: {
+              cm: {
+                q1: '個案剛開完刀走路還好要用助行器，不能彎腰太低。',
+                q2: '意識看起來不錯，很想趕快好起來。',
+                q3: '住電梯大樓，浴室有浴缸馬桶太矮，一般戶。',
+                q4: '老伴年紀大沒辦法幫忙洗澡，建議核定輔具跟居服。',
+              },
+              case: {
+                q1: '謝阿嬤75歲右髖置換術後持助行器，醫囑限制關節屈曲角度。',
+                q2: '認知清楚，復健配合度高。',
+                q3: '電梯大樓5樓，馬桶過低且為深浴缸，一般戶。',
+                q4: '安排BA07協助沐浴與EF01輔具，請家屬提醒注意安全。',
+              },
+            },
+          };
+        },
+      },
+      {
+        id: 'c9',
+        difficulty: 'complex',
+        diffText: '🌿 複雜',
+        weaknessKey: 'resource',
+        cms: 'CMS 第 5 級',
+        variants: [
+          { name: '陳伯伯', age: '79歲男性', gap: '原聘外籍看護合約期滿返國，新聘看護受限海外審核程序需空窗 2.5 個月', cond: '巴金森氏症第四期（ADL 50分），有步態凍結現象、吞嚥偶爾嗆咳且夜間需起床如廁 2 次', fam: '獨生女為單親職業婦女需扶養兩名學齡子女，白天上班完全無法請假看視' },
+          { name: '吳奶奶', age: '84歲女性', gap: '外籍看護突發重病解約離境，遞補移工預計 2 個月後才能入境', cond: '重度失智合併下肢無力（ADL 45分），需協助沐浴、餵食備餐及防跌看視', fam: '兒子在科技廠輪班工作，夜間下班後仍需獨自應付長輩夜醒遊走，體力瀕臨崩潰' },
+        ],
+        create(v, idx) {
+          return {
+            id: `case-${Date.now()}-${idx}`,
+            code: `CASE-0${idx + 1}`,
+            difficulty: this.difficulty,
+            diffText: this.diffText,
+            weaknessKey: this.weaknessKey,
+            cms: this.cms,
+            title: `${v.name}（${v.age}）外籍看護空窗期之高密度照顧銜接與喘息`,
+            sections: [
+              { label: '1. 基本資料與轉介背景', sentences: [`${v.name}，${v.age}，${v.gap}。`, '家屬因照顧人力瞬間歸零，緊急撥打 1966 申請長照銜接。'] },
+              { label: '2. 生理功能與認知行為', sentences: [`個案患有${v.cond}。`, '白天獨處時具高度跌倒與嗆咳風險。'] },
+              { label: '3. 居家環境與經濟福利', sentences: ['居住於電梯大樓 6 樓，臥室與浴室已裝設基本扶手，但夜間走廊光線昏暗。', '一般戶，家屬原本每月支付移工薪資，可負擔長照自負額。'] },
+              { label: '4. 家庭支持與照顧負荷', sentences: [`${v.fam}。`, '在聘僱外籍看護期間依規定僅能使用部分服務，現進入空窗期需立即調整全額度長照組合。'] },
+            ],
+            expectedCodes: ['BA01-02 身體照顧', 'BA07 協助沐浴', 'GA03/09 喘息服務', 'CB01 營養照護'],
+            inquiries: [
+              { id: 'q1', target: '主要照顧者', q: '請問外籍看護離境證明（或廢止聘僱許可函）拿到了嗎？這關係到長照額度切換！', a: '家屬：「上週五已經拿到勞動部廢止聘僱許可函了！不知道要不要傳給照管中心？」（盲點：務必檢附離境／廢止聘僱證明，才能解除外看額度限制！）' },
+              { id: 'q2', target: '主要照顧者', q: '請問白天 8 小時家屬上班期間，長輩比較適合去日照中心還是居家服務多時段介入？', a: '家屬：「爸爸／媽媽白天坐輪椅可以出門，如果週一到週五白天能去日照中心有人看顧和復健，下班我再接回家最安心！」（盲點：日照中心或高密度 BA 組合！）' },
+              { id: 'q3', target: '案主', q: '請問吃飯或喝水嗆到的頻率大概一週幾次？', a: `案主（${v.name}）：「吃乾飯跟喝清湯幾乎每天都會咳一兩次。」（盲點：需搭配 CB01 吞嚥營養照護！）` },
+            ],
+            flawedDraft: {
+              cm: {
+                q1: '個案巴金森氏症走路會卡住，吃飯偶爾嗆到，晚上要上廁所。',
+                q2: '情緒還好，習慣外籍看護照顧。',
+                q3: '電梯大樓6樓走廊有點暗，一般戶。',
+                q4: '外勞回國沒人顧，女兒要上班很累，核定居服跟喘息服務。',
+              },
+              case: {
+                q1: '陳伯伯79歲巴金森氏症ADL 50分，具步態凍結與吞嚥嗆咳風險。',
+                q2: '認知尚可，因照顧者更替略顯焦慮。',
+                q3: '電梯大樓6樓，夜間走廊照明不足，一般戶。',
+                q4: '外看空窗2.5個月，安排BA照顧服務與GA喘息，請家屬自行留意額度上限。',
+              },
+            },
+          };
+        },
+      },
+      {
+        id: 'c10',
+        difficulty: 'complex',
+        diffText: '🌿 複雜',
+        weaknessKey: 'objectivity',
+        cms: 'CMS 第 5 級',
+        variants: [
+          { name: '彭奶奶', age: '86歲女性', cog: '重度失智合併吞嚥功能退化（ADL 45分）', event: '近一個月進食時間長達 1.5 小時且常把食物含在口中不吞，上週因吸入性肺炎住院 7 天剛出院，醫師建議評估鼻胃管但家屬希望維持由口進食', fam: '同住大女兒 62 歲負責餵食，每次餵飯都緊張到手心冒汗怕媽媽嗆到再住院' },
+          { name: '羅爺爺', age: '88歲男性', cog: '血管性失智合併中風後吞嚥困難（ADL 40分）', event: '喝水必嗆咳、近三個月體重下降 6 公斤，上月曾因吸入性肺炎急診，家屬堅持不插鼻胃管但只會煮稀飯湯水給長輩吃', fam: '同住兒子與媳婦白天上班，中午由 82 歲配偶餵食，常因餵食速度過快引發劇烈咳嗽' },
+        ],
+        create(v, idx) {
+          return {
+            id: `case-${Date.now()}-${idx}`,
+            code: `CASE-0${idx + 1}`,
+            difficulty: this.difficulty,
+            diffText: this.diffText,
+            weaknessKey: this.weaknessKey,
+            cms: this.cms,
+            title: `${v.name}（${v.age}）吸入性肺炎出院後安全由口進食與照顧指導`,
+            sections: [
+              { label: '1. 基本資料與轉介背景', sentences: [`${v.name}，${v.age}，${v.cog}。`, '因吸入性肺炎住院治療後出院，由出院準備團隊轉介長照評估。'] },
+              { label: '2. 生理功能與認知行為', sentences: [`${v.event}。`, '肌力虛弱無法久坐，餐後若立即平躺極易發生胃食道逆流與二次吸入性肺炎。'] },
+              { label: '3. 居家環境與經濟福利', sentences: ['居住於公寓 3 樓（有電梯），目前在客廳矮沙發斜躺餵食，缺乏高背餐椅與食物增稠劑。', '一般戶，家屬願意自費購買增稠劑與營養品。'] },
+              { label: '4. 家庭支持與照顧負荷', sentences: [`${v.fam}。`] },
+            ],
+            expectedCodes: ['CB01 營養照護', 'BA01-02 身體照顧', 'BA07 協助沐浴'],
+            inquiries: [
+              { id: 'q1', target: '主要照顧者', q: '請問目前幫長輩餵飯時，長輩是坐挺 90 度還是在沙發上斜躺著吃？吃完會馬上躺下睡覺嗎？', a: '家屬：「他坐不住都斜靠在沙發枕頭上餵，吃完累了就馬上躺平睡午覺，結果躺下去沒多久就一直咳！」（盲點：進食姿勢錯誤與餐後未維持直立 30 分鐘！）' },
+              { id: 'q2', target: '主要照顧者', q: '請問家屬有使用過「食物增稠劑」或調整成泥狀質地嗎？', a: '家屬：「我們都餵稀飯跟排骨湯，以為湯湯水水比較好吞，不知道原來稀流質最容易嗆到氣管！」（盲點：急需 CB01 語言治療師／營養師到宅指導質地調整！）' },
+              { id: 'q3', target: '主要照顧者', q: '請問目前幫長輩洗澡跟換尿布也是照顧者一個人處理嗎？', a: '家屬：「對，我每天光餵三餐就要花四個小時，洗澡搬動我也快撐不住了。」（盲點：搭配 BA07 協助沐浴減輕體力負荷！）' },
+            ],
+            flawedDraft: {
+              cm: {
+                q1: '個案86歲失智又吞嚥不好，上次肺炎住院，現在吃飯很慢隨便吃一點，家屬不肯插鼻胃管。',
+                q2: '重度失智記性差，不太會講話。',
+                q3: '住電梯公寓3樓都在沙發上吃飯，一般戶。',
+                q4: '女兒照顧很累怕她又嗆到住院，核定營養照護跟居服。',
+              },
+              case: {
+                q1: '彭奶奶86歲重度失智，吸入性肺炎剛出院，進食耗時1.5小時易嗆咳。',
+                q2: '重度認知退化，進食注意力難集中。',
+                q3: '電梯公寓3樓，於矮沙發斜躺進食，一般戶。',
+                q4: '女兒餵食焦慮負荷重，安排CB01營養照護與BA服務，請家屬餵慢一點應該沒問題。',
+              },
+            },
+          };
+        },
+      },
+      {
+        id: 'c11',
+        difficulty: 'multiple',
+        diffText: '🔥 多重問題',
+        weaknessKey: 'risk',
+        cms: 'CMS 第 4 級',
+        variants: [
+          { name: '孫先生', age: '69歲男性', psych: '思覺失調症病史 30 年（近年自行停藥）合併重度肌少症', hoard: '獨居老舊公寓 3 樓，屋內堆滿回收紙箱與塑膠瓶高度達胸口，僅留 25 公分窄道，客廳緊鄰神明廳長明燈與舊延長線，鄰居多次檢舉異味與火災隱憂', reject: '對陌生人高度多疑拒訪，宣稱「你們是政府派來拆我房子的」，上週在屋內雜物堆絆倒臥地 6 小時才被送餐志工發現' },
+          { name: '方女士', age: '72歲女性', psych: '雙極性情感疾患合併輕度失智與雙膝退化', hoard: '獨居狹窄透天厝，廚房與樓梯間囤積大量過期報紙與空瓦斯桶，浴室堆滿雜物無法進入洗澡，已半年未沐浴散發異味', reject: '拒絕里長與社工入宅，揚言「誰敢丟我東西我就跳樓」，惟獨對固定送餐的志工阿姨願意開門縫拿便當' },
+        ],
+        create(v, idx) {
+          return {
+            id: `case-${Date.now()}-${idx}`,
+            code: `CASE-0${idx + 1}`,
+            difficulty: this.difficulty,
+            diffText: this.diffText,
+            weaknessKey: this.weaknessKey,
+            cms: this.cms,
+            title: `${v.name}（${v.age}）精神共病囤積症火災危機與高防衛拒訪`,
+            sections: [
+              { label: '1. 基本資料與轉介背景', sentences: [`${v.name}，${v.age}，${v.psych}。`, '由區公所、消防局與里長聯合通報高風險脆弱家庭轉介長照評估。'] },
+              { label: '2. 生理功能與認知行為', sentences: [`下肢肌力嚴重萎縮，步態不穩；${v.reject}。`] },
+              { label: '3. 居家環境與經濟福利', sentences: [`${v.hoard}。`, '福利身分為中低收入戶（長照部分負擔減免），無穩定儲蓄。'] },
+              { label: '4. 家庭支持與照顧負荷', sentences: ['未婚無子女，唯一手足弟弟住外縣市表示「三十年前就斷絕往來拒絕出面」。', '屬無正式家庭支持之高風險獨居邊緣戶。'] },
+            ],
+            expectedCodes: ['BA20 陪伴服務', 'BA07 協助沐浴', 'EF01 居家無障礙'],
+            inquiries: [
+              { id: 'q1', target: '居服員或鄰里', q: '請問案主目前最信任誰？有沒有哪位志工或里幹事能讓他願意開門說話？', a: '送餐志工：「他其實很怕被強制送醫或被丟東西，但每次我送便當順便誇他『東西收得很整齊』，他都會開門跟我聊五分鐘！」（盲點：借力使力，由信任關係人陪同敲門，切忌初訪強行清運！）' },
+              { id: 'q2', target: '居服員或鄰里', q: '請問消防隊和里長目前最急迫擔心的安全風險是哪一塊？', a: '里長：「客廳那條老舊延長線壓在紙箱下面還會發燙，只要先把床邊跟電線周圍清出 80 公分防火安全通道就好，不用全部清空！」（盲點：分階段減害原則，優先排除電線走火與臥室動線！）' },
+              { id: 'q3', target: '案主', q: '（透過門縫溫和對話）請問大哥／大姐上週絆倒後膝蓋還會痛嗎？我們是衛生局派來免費幫您看腳傷的。', a: `案主（${v.name}）：「腳是很痛啦……你們真的不是要來丟我寶貝的嗎？不丟東西我才讓你們進來看。」（盲點：以「健康關懷＋承諾不擅自清運」成功破冰！）` },
+            ],
+            flawedDraft: {
+              cm: {
+                q1: '個案69歲精神病沒吃藥，走路不穩上週在家跌倒躺很久。',
+                q2: '個性很固執不配合，懷疑別人要害他。',
+                q3: '家裡環境很亂堆滿垃圾很臭，隨時會失火，中低收入戶。',
+                q4: '沒有家人願意管，建議先叫環保局來把垃圾全部清乾淨再派居服員進去。',
+              },
+              case: {
+                q1: '孫先生69歲思覺失調症停藥合併肌少症，上週屋內絆倒臥地6小時。',
+                q2: '具被害妄想與高防衛拒訪行為。',
+                q3: '公寓3樓嚴重囤積，走道僅25公分且電線壓於紙箱下具火災危機，中低收。',
+                q4: '無家屬支持，直接安排居服打掃清運與協助沐浴，請案主務必配合。',
+              },
+            },
+          };
+        },
+      },
+      {
+        id: 'c12',
+        difficulty: 'multiple',
+        diffText: '🔥 多重問題',
+        weaknessKey: 'caregiver',
+        cms: 'CMS 第 6 級',
+        variants: [
+          { name: '高先生', age: '58歲男性（早發性腦中風合併重度失語症）', dual: '同住 85 歲失智母親（CMS 第 4 級，有遊走傾向）與 55 歲配偶高太太一人獨力照顧「一大一小兩名失能者」', crisis: '高太太昨晚急性盲腸炎緊急住院開刀需住院 5 天，家中瞬間兩名失能者無人照顧且面臨經濟斷炊危機' },
+          { name: '鄭女士', age: '61歲女性（多發性硬化症臥床，ADL 35分）', dual: '同住 87 歲中風失能父親（CMS 第 5 級）均由 63 歲先生全職照顧；昨先生搬運時急性椎間盤破裂無法起身', crisis: '雙老家庭主要照顧者突發失能，家中兩位重度失能者無人翻身灌食與備餐，子女均在外地工作趕不回來' },
+        ],
+        create(v, idx) {
+          return {
+            id: `case-${Date.now()}-${idx}`,
+            code: `CASE-0${idx + 1}`,
+            difficulty: this.difficulty,
+            diffText: this.diffText,
+            weaknessKey: this.weaknessKey,
+            cms: this.cms,
+            title: `${v.name}（${v.age}）雙失能家庭「主要照顧者突發住院」緊急危機介入`,
+            sections: [
+              { label: '1. 基本資料與轉介背景', sentences: [`${v.name}，${v.age}，屬「一戶雙失能」家庭（${v.dual}）。`, `因${v.crisis}，由醫院社工緊急通報啟動長照危機處理。`] },
+              { label: '2. 生理功能與認知行為', sentences: ['案主右側偏癱無法自行移位與沐浴，合併表達性失語症易急躁拍打床欄；同住失智長輩缺乏看視隨時可能開門外出。'] },
+              { label: '3. 居家環境與經濟福利', sentences: ['居住於老舊公寓 2 樓，室內尚稱整潔但無防走失門鎖警報。', '家庭主要經濟來源為配偶兼職收入，突發住院致家庭現金流吃緊（一般戶，需同步評估急難救助）。'] },
+              { label: '4. 家庭支持與照顧負荷', sentences: ['主要照顧者長期處於一對二超高負荷，本次突發急症住院屬「照顧者失能危機事件」，需立即啟動緊急喘息與臨時安置。'] },
+            ],
+            expectedCodes: ['GA03/09 喘息服務', 'BA01-02 身體照顧', 'BA20 陪伴服務'],
+            inquiries: [
+              { id: 'q1', target: '主要照顧者', q: '（電話聯繫住院中之照顧者）請問今晚到未來五天住院期間，兩位家人晚上誰能過夜看顧？', a: '照顧者虛弱表示：「完全沒有人！我娘家在南部、子女在國外，我現在躺在病床上急到血壓飆高，拜託幫我把兩位先安置五天！」（盲點：立即啟動機構住宿式喘息服務 GA05 緊急安置！）' },
+              { id: 'q2', target: '主要照顧者', q: '請問兩位失能者各自都有長照資格與喘息額度嗎？出院後返家如何分流照顧？', a: '照顧者：「兩位都有核定長照！出院後我希望失智婆婆／公公白天去日照中心，另一位留在家裡請居服員幫忙，不要再讓我一個人一打二了！」（盲點：雙案分流整合計畫！）' },
+              { id: 'q3', target: '居服員或鄰里', q: '請問今天下午在機構喘息車子來接之前，這幾個小時有人在現場看著兩位嗎？', a: '鄰居太太：「我先幫他們顧到下午四點，但晚上我要接孫子沒辦法過夜。」（盲點：務必協調今日 16:00 前完成緊急派車與機構入住！）' },
+            ],
+            flawedDraft: {
+              cm: {
+                q1: '個案58歲中風不能講話也不能自己走路，家裡還有一個失智媽媽。',
+                q2: '情緒急躁會拍床。',
+                q3: '住公寓2樓沒有防走失設備，經濟普通。',
+                q4: '太太急性住院沒人照顧家裡兩個病人，核定居服跟喘息服務，下週再開始。',
+              },
+              case: {
+                q1: '高先生58歲中風偏癱合併失語症，與85歲失智母親同住。',
+                q2: '因溝通受阻易拍打床欄。',
+                q3: '公寓2樓無門禁警報，一般戶經濟吃緊。',
+                q4: '照顧者突發住院致雙失能無人照顧，安排BA居家服務每天去一次，請遠親幫忙看顧。',
+              },
+            },
+          };
+        },
+      },
     ];
 
     // =========================================================================
@@ -1961,14 +2308,50 @@
     // =========================================================================
     // 6. 隨機 5 組個案生成引擎與句段點擊線索標註器
     // =========================================================================
+    const DIFF_LABELS = {
+      all: '全部難度',
+      simple: '🌱 簡單',
+      complex: '🌿 複雜',
+      multiple: '🔥 多重問題',
+    };
+
+    window.setDifficulty = function (level) {
+      const validLevels = ['all', 'simple', 'complex', 'multiple'];
+      const nextLevel = validLevels.includes(level) ? level : 'all';
+      state.difficulty = nextLevel;
+
+      // 同步更新所有難度按鈕高亮狀態
+      document.querySelectorAll('#difficulty-btn-group .diff-btn').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-diff') === nextLevel;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+      });
+
+      const statusBadge = document.getElementById('active-diff-status');
+      if (statusBadge) {
+        statusBadge.textContent = `目前：${DIFF_LABELS[nextLevel]}`;
+        statusBadge.className =
+          nextLevel === 'multiple'
+            ? 'pill pill-rose'
+            : nextLevel === 'complex'
+            ? 'pill pill-amber'
+            : nextLevel === 'simple'
+            ? 'pill pill-green'
+            : 'pill pill-blue';
+      }
+
+      window.generateFiveCases(false);
+      toast(`目前篩選：${DIFF_LABELS[nextLevel]}｜已更新 5 組模擬個案`, 'green');
+    };
+
     function onDifficultyChange(val) {
-      state.difficulty = val;
-      generateFiveCases(true);
+      window.setDifficulty(val);
     }
 
-    function generateFiveCases(notify = true, targetWeaknessKey = null) {
+    window.generateFiveCases = function (notify = true, targetWeaknessKey = null) {
       state.round += 1;
-      document.getElementById('round-subtitle').textContent = `第 ${state.round} 輪出題｜支援難度篩選與一鍵抽換`;
+      const diffName = DIFF_LABELS[state.difficulty] || '全部難度';
+      document.getElementById('round-subtitle').textContent = `目前篩選：${diffName}｜第 ${state.round} 輪（已更新 5 組模擬個案）`;
 
       let pool = CASE_POOL_TEMPLATES.filter((t) => {
         if (targetWeaknessKey && t.weaknessKey === targetWeaknessKey) return true;
@@ -2000,9 +2383,15 @@
       selectCase(generated[0].id);
 
       if (notify) {
-        toast(targetWeaknessKey ? '🎯 已針對最弱維度生成專屬補強個案！' : `🎲 已隨機產生 5 組模擬個案（第 ${state.round} 輪）`, 'green');
+        toast(
+          targetWeaknessKey
+            ? '🎯 已針對最弱維度生成專屬補強個案！'
+            : `🎲 已依【${diffName}】隨機產生 5 組模擬個案！`,
+          'green'
+        );
       }
-    }
+    };
+    const generateFiveCases = window.generateFiveCases;
 
     function renderCaseSelectorCards() {
       const box = document.getElementById('case-selector-list');
