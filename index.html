@@ -124,7 +124,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-soft);
       box-shadow: var(--shadow-xs);
@@ -135,22 +135,22 @@
       padding: 10px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
     @media (min-width: 1024px) {
       .header-inner {
         flex-direction: row;
         align-items: center;
         justify-content: space-between;
-        padding: 12px 24px;
+        padding: 10px 24px;
       }
     }
 
-    .brand-box { display: flex; align-items: center; gap: 12px; }
+    .brand-box { display: flex; align-items: center; gap: 10px; }
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       background: linear-gradient(135deg, var(--blue-primary), var(--green-primary));
       color: #FFFFFF;
       display: flex;
@@ -159,8 +159,9 @@
       font-size: 20px;
       flex-shrink: 0;
     }
-    .brand-title { font-size: 17px; font-weight: 800; color: var(--text-title); line-height: 1.25; }
-    @media (min-width: 640px) { .brand-title { font-size: 19px; } }
+    .brand-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .brand-title { font-size: 16px; font-weight: 800; color: var(--text-title); line-height: 1.25; }
+    @media (min-width: 640px) { .brand-title { font-size: 18px; } }
     .brand-sub { font-size: 12px; color: var(--text-muted); }
 
     .header-controls {
@@ -179,6 +180,7 @@
     .memory-status-badge {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       padding: 6px 12px;
       border-radius: 999px;
@@ -201,8 +203,8 @@
     .role-switcher {
       display: inline-flex;
       background: var(--blue-tint);
-      padding: 4px;
-      border-radius: 14px;
+      padding: 3px;
+      border-radius: 12px;
       border: 1px solid var(--blue-border);
       width: 100%;
     }
@@ -210,8 +212,8 @@
 
     .role-btn {
       flex: 1;
-      padding: 7px 12px;
-      border-radius: 10px;
+      padding: 6px 11px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
       border: none;
@@ -219,7 +221,7 @@
       color: var(--text-body);
       cursor: pointer;
       transition: all 0.18s;
-      min-height: 36px;
+      min-height: 34px;
       touch-action: manipulation;
     }
     .role-btn.active-cm { background: var(--blue-primary); color: #FFFFFF; }
@@ -235,14 +237,14 @@
     .desktop-nav-inner {
       max-width: 1380px;
       margin: 0 auto;
-      padding: 8px 24px 0;
+      padding: 6px 24px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
     .desktop-tabs { display: flex; gap: 6px; }
     .d-tab-btn {
-      padding: 9px 16px;
+      padding: 8px 15px;
       border-radius: 12px 12px 0 0;
       font-size: 13px;
       font-weight: 700;
@@ -304,66 +306,44 @@
     }
 
     /* =====================================================================
-       4. 主版面容器與電腦版雙欄 Split Screen
+       4. 全平台置頂「難度選擇 ＋ 隨機產生 5 組個案」快捷控制列
        ===================================================================== */
-    .main-container { max-width: 1380px; margin: 0 auto; padding: 16px; }
-    @media (min-width: 1024px) { .main-container { padding: 20px 24px; } }
-
-    .card {
-      background: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-xs);
-      overflow: hidden;
+    .global-quick-bar {
+      max-width: 1380px;
+      margin: 14px auto 0;
+      padding: 0 16px;
     }
-    .card-header {
-      background: linear-gradient(135deg, var(--blue-tint) 0%, var(--green-tint) 100%);
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border-soft);
+    @media (min-width: 1024px) { .global-quick-bar { padding: 0 24px; } }
+
+    .quick-bar-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, var(--blue-tint) 55%, var(--green-tint) 100%);
+      border: 1.5px solid var(--blue-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 1024px) {
+      .quick-bar-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .quick-diff-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .card-title { font-size: 15px; font-weight: 800; color: var(--text-title); }
-    .card-body { padding: 16px 18px; }
-
-    .workspace-split { display: flex; flex-direction: column; gap: 20px; }
-    @media (min-width: 1024px) {
-      .workspace-split { flex-direction: row; align-items: flex-start; gap: 22px; }
-      .col-left-case {
-        width: 42%;
-        position: sticky;
-        top: 112px;
-        max-height: calc(100vh - 130px);
-        overflow-y: auto;
-        padding-right: 4px;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      .col-right-editor {
-        width: 58%;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-      }
-    }
-
-    /* 4 顆高觸控難度膠囊按鈕 */
-    .diff-pill-group {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
       gap: 8px;
     }
-    @media (min-width: 640px) { .diff-pill-group { grid-template-columns: repeat(4, 1fr); } }
-    @media (min-width: 1024px) { .diff-pill-group { grid-template-columns: repeat(2, 1fr); } }
 
     .diff-btn {
-      min-height: 44px;
-      padding: 8px 10px;
-      border-radius: 12px;
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: 11px;
       border: 1.5px solid var(--border-soft);
       background: #FFFFFF;
       color: var(--text-body);
@@ -384,6 +364,54 @@
       color: #FFFFFF;
       border-color: transparent;
       box-shadow: 0 3px 10px rgba(43, 122, 155, 0.25);
+    }
+
+    /* =====================================================================
+       5. 主版面容器與電腦版雙欄 Split Screen
+       ===================================================================== */
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 14px 16px; }
+    @media (min-width: 1024px) { .main-container { padding: 16px 24px 24px; } }
+
+    .card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+    .card-header {
+      background: linear-gradient(135deg, var(--blue-tint) 0%, var(--green-tint) 100%);
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--text-title); }
+    .card-body { padding: 15px 16px; }
+
+    .workspace-split { display: flex; flex-direction: column; gap: 18px; }
+    @media (min-width: 1024px) {
+      .workspace-split { flex-direction: row; align-items: flex-start; gap: 22px; }
+      .col-left-case {
+        width: 42%;
+        position: sticky;
+        top: 108px;
+        max-height: calc(100vh - 124px);
+        overflow-y: auto;
+        padding-right: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .col-right-editor {
+        width: 58%;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
     }
 
     /* 5組模擬個案卡片列 */
@@ -424,7 +452,7 @@
     .case-mini-meta { display: flex; align-items: center; justify-content: space-between; font-size: 11px; }
 
     /* =====================================================================
-       5. 句段點擊線索標註器
+       6. 句段點擊線索標註器
        ===================================================================== */
     .clue-sentence {
       display: inline;
@@ -450,7 +478,7 @@
     }
 
     /* =====================================================================
-       6. 手機版浮動按鈕與 Bottom Sheet 抽屜
+       7. 手機版浮動按鈕與 Bottom Sheet 抽屜
        ===================================================================== */
     .mobile-fab-case {
       position: fixed;
@@ -516,7 +544,7 @@
     }
 
     /* =====================================================================
-       7. 表單輸入框（16px 防止 iOS 自動縮放）與 Diff 對照
+       8. 表單輸入框（16px 防止 iOS 自動縮放）與 Diff 對照
        ===================================================================== */
     textarea, input[type="text"], select {
       font-family: inherit;
@@ -586,7 +614,7 @@
 
     @media print {
       body { background: #FFFFFF !important; padding: 0 !important; }
-      .top-header, .mobile-bottom-nav, .mobile-fab-case, .no-print, .toast-stack { display: none !important; }
+      .top-header, .global-quick-bar, .mobile-bottom-nav, .mobile-fab-case, .no-print, .toast-stack { display: none !important; }
       #panel-analytics { display: block !important; }
       #supervision-sheet-card { box-shadow: none !important; border: 1px solid #999 !important; }
     }
@@ -605,8 +633,11 @@
       <div class="brand-box">
         <div class="brand-icon">🩺</div>
         <div>
-          <h1 class="brand-title">長照個案評估撰寫實戰演練平台</h1>
-          <p class="brand-sub">台灣長照 2.0 照專／A單位個管師｜難度分級抽題・客觀寫作・本機記憶訓練系統</p>
+          <div class="brand-title-row">
+            <h1 class="brand-title">長照個案評估撰寫實戰演練平台</h1>
+            <span class="pill pill-green">v5.2 難度分級・隨機出題・記憶版</span>
+          </div>
+          <p class="brand-sub">台灣長照 2.0 照專／A單位個管師｜15 組本土實務題庫・客觀寫作・本機記憶訓練系統</p>
         </div>
       </div>
 
@@ -646,6 +677,28 @@
       </div>
     </div>
   </header>
+
+  <!-- =====================================================================
+       全平台置頂「難度選擇 ＋ 隨機產生 5 組個案」快捷控制列（手機/電腦一眼可見）
+       ===================================================================== -->
+  <section id="global-difficulty-bar" class="global-quick-bar" aria-label="難度選擇與隨機出題快捷列">
+    <div class="quick-bar-card">
+      <div class="quick-diff-row">
+        <span style="font-size:13px; font-weight:800; color:var(--text-title);">🎯 選擇個案難度：</span>
+        <button type="button" class="diff-btn active" data-diff="all">📚 全部難度</button>
+        <button type="button" class="diff-btn" data-diff="simple">🌱 簡單</button>
+        <button type="button" class="diff-btn" data-diff="complex">🌿 複雜</button>
+        <button type="button" class="diff-btn" data-diff="multiple">🔥 多重問題</button>
+        <span id="active-diff-status" class="pill pill-blue">目前：📚 全部難度</span>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="btn-random-five-top" class="btn btn-gradient" style="min-height:42px; padding:8px 16px;">
+          🎲 隨機產生 5 組模擬個案
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- 手機版底部固定拇指導覽列 -->
   <nav class="mobile-bottom-nav" aria-label="手機版主導覽列">
@@ -695,34 +748,20 @@
     <section id="panel-practice">
       <div class="workspace-split">
 
-        <!-- 左欄：難度篩選（4顆明確膠囊按鈕）、隨機產生5組個案、線索標註、家訪追問 -->
+        <!-- 左欄：本輪 5 組隨機模擬個案列表、線索標註、家訪追問 -->
         <div class="col-left-case" id="desktop-left-column">
           <div class="card">
             <div class="card-header">
               <div>
-                <div class="card-title">🎲 模擬個案抽題庫（共 15 組本土實務題庫）</div>
+                <div class="card-title">📋 本輪隨機模擬個案（共 15 組本土實務題庫）</div>
                 <div style="font-size:11px; color:var(--text-muted);" id="round-subtitle">目前篩選：📚 全部難度｜已隨機抽出 5 組模擬個案</div>
               </div>
-              <button type="button" id="btn-random-five" class="btn btn-gradient">
-                🎲 隨機產生 5 組模擬個案
+              <button type="button" id="btn-random-five" class="btn btn-outline-blue" style="min-height:36px; font-size:12px;">
+                🔄 換一批 5 組
               </button>
             </div>
 
-            <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
-              <!-- 明確可見的「難度選項」切換器（4 顆高觸控膠囊按鈕） -->
-              <div style="background:var(--bg-mist); border:1px solid var(--border-soft); border-radius:14px; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-                  <span style="font-size:12px; font-weight:800; color:var(--text-title);">🎯 選擇難度等級（點擊立即切換並出題）：</span>
-                  <span id="active-diff-status" class="pill pill-blue">目前：📚 全部難度</span>
-                </div>
-                <div id="difficulty-btn-group" class="diff-pill-group" role="group" aria-label="難度選項切換器">
-                  <button type="button" class="diff-btn active" data-diff="all">📚 全部難度</button>
-                  <button type="button" class="diff-btn" data-diff="simple">🌱 簡單</button>
-                  <button type="button" class="diff-btn" data-diff="complex">🌿 複雜</button>
-                  <button type="button" class="diff-btn" data-diff="multiple">🔥 多重問題</button>
-                </div>
-              </div>
-
+            <div class="card-body">
               <!-- 5 組隨機抽出的模擬個案列表 -->
               <div id="case-selector-list" class="case-strip"></div>
             </div>
@@ -1465,7 +1504,7 @@
         diffLabel: '🌱 簡單',
         weaknessKey: 'objectivity',
         cms: 'CMS 第 2 級',
-        title: '柯婆婆（78歲女性）獨居重聽合并備餐營養失衡與慢箋管理需求',
+        title: '柯婆婆（78歲女性）獨居重聽合併備餐營養失衡與慢箋管理需求',
         sections: [
           { label: '1. 基本資料與轉介背景', sentences: ['柯婆婆，78歲女性，喪偶獨居於電梯華廈 2 樓，患有高血壓與第二型糖尿病。', '由社區關懷據點社工發現體重明顯下降而轉介長照評估。'] },
           { label: '2. 生理功能與認知行為', sentences: ['基礎生活自理（ADL 95分）尚可獨立，惟雙側重聽且近期腕隧道症候群致右手握力不足、無法拿鍋鏟切菜備餐。', '近半年午餐多以餅乾或罐頭果腹，糖化血色素飆升至 9.2%；意識定向感完整。'] },
@@ -2095,12 +2134,16 @@
       });
       document.getElementById('memory-status-btn').addEventListener('click', () => switchTab('analytics'));
 
-      // 難度選項切換器（4 顆明確膠囊按鈕）
-      document.querySelectorAll('#difficulty-btn-group .diff-btn').forEach((btn) => {
+      // 難度選項切換器（所有帶 data-diff 的膠囊按鈕）
+      document.querySelectorAll('[data-diff]').forEach((btn) => {
         btn.addEventListener('click', () => setDifficulty(btn.dataset.diff));
       });
 
-      // 隨機產生 5 組模擬個案按鈕
+      // 隨機產生 5 組模擬個案按鈕（置頂快捷列 + 左欄卡片按鈕）
+      document.getElementById('btn-random-five-top').addEventListener('click', () => {
+        if (state.activeTab !== 'practice') switchTab('practice');
+        generateFiveCases(true);
+      });
       document.getElementById('btn-random-five').addEventListener('click', () => {
         generateFiveCases(true);
       });
@@ -2147,6 +2190,11 @@
       // 撰寫輸入監聽（即時字數、即時主觀詞診斷、即時草稿存入 localStorage）
       ['field-q1', 'field-q2', 'field-q3', 'field-q4', 'field-full'].forEach((id) => {
         document.getElementById(id).addEventListener('input', onEditorInput);
+      });
+
+      // 服務碼別勾選也即時存入草稿記憶
+      document.querySelectorAll('input[name="ltc-code"]').forEach((cb) => {
+        cb.addEventListener('change', persistDraftNow);
       });
 
       // 行內即時診斷器（事件委派）
@@ -2316,7 +2364,7 @@
     // =========================================================================
     function applyDifficultyUI(level) {
       state.difficulty = level;
-      document.querySelectorAll('#difficulty-btn-group .diff-btn').forEach((btn) => {
+      document.querySelectorAll('[data-diff]').forEach((btn) => {
         const active = btn.dataset.diff === level;
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -2336,6 +2384,7 @@
 
     function setDifficulty(level) {
       if (!DIFF_NAMES[level]) return;
+      if (state.activeTab !== 'practice') switchTab('practice');
       applyDifficultyUI(level);
       persistPrefs();
       generateFiveCases(false);
