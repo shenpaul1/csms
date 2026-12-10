@@ -1280,6 +1280,7 @@
 
   </main>
 
+  <!-- 模組一：本土長照案例庫與臨床規則資料 -->
   <script>
     'use strict';
 
@@ -2019,6 +2020,11 @@
         rationale: '選項 B 客觀陳述經濟壓力與資訊落差，並記錄衛生教育試算後的正向轉變，展現專業社工／個管溝通價值。',
       },
     ];
+  </script>
+
+  <!-- 模組二：互動事件、難度抽題、即時診斷與評分引擎 -->
+  <script>
+    'use strict';
 
     // =========================================================================
     // 4. 全域狀態與初始化（完全還原 localStorage 記憶）
@@ -2054,15 +2060,25 @@
       quizCorrect: 0,
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-      bindAllStaticEvents();
-      restoreFromMemory();
-      loadTranscript(0);
-      renderQuizItem();
-      renderNgGlossary('');
-      startTimerLoop();
-      renderRadar();
-    });
+    function bootPlatform() {
+      try {
+        bindAllStaticEvents();
+        restoreFromMemory();
+        loadTranscript(0);
+        renderQuizItem();
+        renderNgGlossary('');
+        startTimerLoop();
+        renderRadar();
+      } catch (err) {
+        console.error('Platform boot error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootPlatform);
+    } else {
+      bootPlatform();
+    }
 
     // =========================================================================
     // 5. 統一事件綁定（零 inline onclick 引號問題，100% 穩定可點）
@@ -2425,10 +2441,10 @@
         .map((sec, sIdx) => {
           const sentHtml = sec.sentences
             .map((sent, iIdx) => {
-              const key = `${sIdx}-${iIdx}`;
+              const key = sIdx + '-' + iIdx;
               const tagKey = state.sentenceTags[key];
-              const cls = tagKey ? `clue-sentence tagged-${tagKey}` : 'clue-sentence';
-              return `<span class="${cls}" data-sent-key="${key}">${esc(sent)}</span> `;
+              const cls = tagKey ? 'clue-sentence tagged-' + tagKey : 'clue-sentence';
+              return '<span class="' + cls + '" data-sent-key="' + key + '">' + esc(sent) + '</span> ';
             })
             .join('');
 
@@ -2447,18 +2463,27 @@
     function openSentenceTagPicker(sentKey, sentText) {
       const picker = document.getElementById('sentence-tag-picker');
       picker.classList.remove('hidden');
+      const tagButtonsHtml = TAG_TYPES.map(
+        (t) =>
+          '<button type="button" data-sent-key="' +
+          sentKey +
+          '" data-apply-tag="' +
+          t.key +
+          '" style="border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; background:' +
+          t.bg +
+          '; color:' +
+          t.color +
+          '; cursor:pointer;">+ ' +
+          t.label +
+          '</button>'
+      ).join('');
+
       picker.innerHTML = `
         <div style="font-size:12px; font-weight:700; color:var(--text-title); margin-bottom:6px;">
           為「${esc(sentText.slice(0, 18))}...」貼上臨床標籤：
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          ${TAG_TYPES.map(
-            (t) => `
-            <button type="button" data-sent-key="${sentKey}" data-apply-tag="${t.key}" style="border:none; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; background:${t.bg}; color:${t.color}; cursor:pointer;">
-              + ${t.label}
-            </button>
-          `
-          ).join('')}
+          ${tagButtonsHtml}
           <button type="button" data-remove-tag="${sentKey}" style="border:1px solid var(--border-soft); border-radius:8px; padding:6px 10px; font-size:12px; background:#fff; color:var(--text-muted); cursor:pointer;">
             取消標記
           </button>
@@ -3363,6 +3388,30 @@
       }
 
       const roleLabel = rec.role === 'cm' ? '照顧管理專員（照專）' : 'A單位個案管理師（個管師）';
+      const inquiryHtml =
+        rec.inquiryLogs && rec.inquiryLogs.length > 0
+          ? rec.inquiryLogs.map((l) => '<div>• 問' + esc(l.target) + '：「' + esc(l.q) + '」→ ' + esc(l.a) + '</div>').join('')
+          : '• （本次演練未進行額外家訪追問）';
+
+      const diffHtml = (rec.diffRows || [])
+        .map(
+          (r, i) =>
+            '<div style="background:var(--bg-mist); border:1px solid var(--border-soft); border-radius:8px; padding:8px 10px; font-size:12px;">' +
+            '<div style="font-weight:700; color:var(--amber-dark);">句型 #' +
+            (i + 1) +
+            '（' +
+            esc(r.note) +
+            '）</div>' +
+            '<div><strong>原句：</strong>' +
+            r.origHtml +
+            '</div>' +
+            '<div><strong>潤飾：</strong>' +
+            r.polishedHtml +
+            '</div>' +
+            '</div>'
+        )
+        .join('');
+
       box.innerHTML = `
         <div style="background:var(--bg-mist); border:1px solid var(--border-soft); border-radius:12px; padding:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">
           <div><strong>演練角色：</strong>${roleLabel}</div>
@@ -3375,28 +3424,14 @@
           <strong style="color:var(--blue-dark); display:block; border-bottom:1px solid var(--border-soft); padding-bottom:4px; margin-bottom:6px;">一、個案摘要與家訪追問發現</strong>
           <p style="margin-bottom:6px;">${esc(rec.caseSummary)}</p>
           <div style="background:var(--blue-tint); padding:8px 10px; border-radius:8px; font-size:12px;">
-            ${
-              rec.inquiryLogs && rec.inquiryLogs.length > 0
-                ? rec.inquiryLogs.map((l) => `<div>• 問${esc(l.target)}：「${esc(l.q)}」→ ${esc(l.a)}</div>`).join('')
-                : '• （本次演練未進行額外家訪追問）'
-            }
+            ${inquiryHtml}
           </div>
         </div>
 
         <div>
           <strong style="color:var(--green-dark); display:block; border-bottom:1px solid var(--border-soft); padding-bottom:4px; margin-bottom:6px;">二、逐句差異潤飾對照</strong>
           <div style="display:flex; flex-direction:column; gap:6px;">
-            ${(rec.diffRows || [])
-              .map(
-                (r, i) => `
-              <div style="background:var(--bg-mist); border:1px solid var(--border-soft); border-radius:8px; padding:8px 10px; font-size:12px;">
-                <div style="font-weight:700; color:var(--amber-dark);">句型 #${i + 1}（${esc(r.note)}）</div>
-                <div><strong>原句：</strong>${r.origHtml}</div>
-                <div><strong>潤飾：</strong>${r.polishedHtml}</div>
-              </div>
-            `
-              )
-              .join('')}
+            ${diffHtml}
           </div>
         </div>
 
